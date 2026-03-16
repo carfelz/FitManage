@@ -2,9 +2,6 @@
 
 This diagram illustrates the current application architecture and the target deployment strategy on AWS.
 
-## Note
-- use https://mermaid.live/ to view the diagram (copy and paste the code block below).
-
 ```mermaid
 graph TD
     subgraph "Current Local Architecture (Development/Docker)"

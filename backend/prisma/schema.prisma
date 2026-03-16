@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id          String       @id @default(uuid())
+  firstName   String
+  lastName    String
+  email       String       @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  checkIns    CheckIn[]
+
+  @@index([firstName, lastName])
+  @@index([email])
+}
+
+model MembershipPlan {
+  id             String       @id @default(uuid())
+  name           String       @unique
+  price          Float
+  durationMonths Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  memberships    Membership[]
+}
+
+enum MembershipStatus {
+  ACTIVE
+  CANCELED
+  EXPIRED
+}
+
+model Membership {
+  id             String           @id @default(uuid())
+  memberId       String
+  member         Member           @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  planId         String
+  plan           MembershipPlan   @relation(fields: [planId], references: [id])
+  startDate      DateTime
+  endDate        DateTime?
+  status         MembershipStatus @default(ACTIVE)
+  canceledAt     DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([memberId])
+  @@index([status])
+}
+
+model CheckIn {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  timestamp DateTime @default(now())
+
+  @@index([memberId])
+  @@index([timestamp])
+}
